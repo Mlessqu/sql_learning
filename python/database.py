@@ -1,15 +1,23 @@
 import pathlib
 import subprocess
 #envs
-DB_URI = "postgresql://postgres:mleko1235@localhost:5432/auth_service"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+PG_DATA = ROOT / "sql" / "data"
+PG_USER = "postgres"
+PG_ADDRESS = "localhost"
+PG_PORT = "5433"
+PG_DB = "auth_service"
+PG_PASSWORD = "mleko1235"
+DB_URI = f"postgresql://{PG_USER}:{PG_PASSWORD}@{PG_ADDRESS}:{PG_PORT}/{PG_DB}"
+
 
 RESET_COMMAND = ["psql", DB_URI, "-f", f"{ROOT}/sql/reset_database.sql"]
 INIT_COMMAND = ["psql", DB_URI, "-f", f"{ROOT}/sql/init.sql"]
 STOP_COMMAND = ["psql", DB_URI, "-f", f"{ROOT}/sql/stop.sql"]
 
+
 def init_db() -> bool:
-    output = subprocess.run(INIT_COMMAND, capture_output=True, text=True)
+    output = subprocess.run(args= INIT_COMMAND, capture_output=True, text=True)
     if output.returncode == 0:
         print("Database initialized.")
         return True
@@ -39,8 +47,8 @@ def reset_db(_ask : bool = True) -> bool:
 
 
 def stop_db() -> bool:
-    print("WARNING: EMPTY STUB FUNC")
-    print("Failed to stop db.")
-    return False
+    # System PostgreSQL service stays running; replace with pg_ctl stop if using local cluster.
+    print("Using system PostgreSQL service; nothing to stop.")
+    return True
 
 

@@ -1,5 +1,4 @@
 import client_api
-from python import client_api
 
 if __name__ == "__main__":
     session_token = client_api.login()

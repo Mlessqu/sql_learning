@@ -4,5 +4,10 @@
     <option name="pythonIntegrationState" value="YES" />
   </component>
   <component name="CMakeWorkspace" PROJECT_DIR="$PROJECT_DIR$" />
+  <component name="CidrRootsConfiguration">
+    <sourceRoots>
+      <file path="$PROJECT_DIR$/python" />
+    </sourceRoots>
+  </component>
   <component name="ProjectRootManager" version="2" project-jdk-name="~/projects/sql_learning/.venv" project-jdk-type="Python SDK" />
 </project>
