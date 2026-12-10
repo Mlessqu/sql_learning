@@ -1,7 +1,6 @@
 import requests
-import urllib3
 
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
 
 BASE_URL = "https://localhost:6767"
 HTTP_OK = 200
@@ -10,6 +9,9 @@ HTTP_FORBIDDEN = 403
 HTTP_NOT_FOUND = 404
 HTTP_BAD_REQUEST = 400
 TOKEN_PREFIX = "token= "
+#env vars
+TEST_USERNAME : str | None = "alice"
+TEST_PASSWORD : str | None = "password123"
 
 def print_status_code(_status : int):
     if _status == HTTP_UNAUTHORIZED:
@@ -22,10 +24,26 @@ def print_status_code(_status : int):
         print("OK")
     elif _status == HTTP_BAD_REQUEST:
         print("Bad Request")
+def create_account(username: str, password: str) -> None | int:
+    response = requests.post(url=f"{BASE_URL}/register",
+                             data={"username": username, "password": password},
+                             verify=False
+                             )
+    print(response.text)
+    print(response.status_code)
+    return response.status_code
 
+def delete_account(username: str, token: str) -> None | int:
+    response = requests.post(url=f"{BASE_URL}/delete",
+                             verify=False,
+                             headers={"Authorization": token},
+                             data={"username": username})
+    print(f"delete response:{response.text}")
+    print_status_code(response.status_code)
+    return response.status_code
 def login(_username: str = "alice", _password: str = "mypassword123") -> str | None:
     response = requests.post(
-        f"{BASE_URL}/login",
+        url =f"{BASE_URL}/login",
         data={"username": _username, "password": _password},
         verify=False,
     )
@@ -60,26 +78,4 @@ def logout(_token: str) -> None | int:
     print(f"logout response:{response.status_code}")
     print_status_code(response.status_code)
     return response.status_code
-
-if __name__ == "__main__":
-    session_token = login()
-    if session_token is None:
-        print("Login failed")
-        exit(1)
-    else:
-        print("Login successful")
-    http_answer = me(session_token)
-    if http_answer != HTTP_OK:
-        print("Me request failed")
-        exit(1)
-    print("Me request successful")
-    http_answer = logout(session_token)
-    if http_answer != HTTP_OK:
-        print("Logout failed")
-        exit(1)
-    print("Logout successful")
-    should_fail = me(session_token)
-    assert should_fail == HTTP_UNAUTHORIZED
-
-
 

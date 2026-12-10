@@ -11,3 +11,5 @@ CREATE TABLE IF NOT EXISTS sessions (
     account_id INT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
     token_hash TEXT UNIQUE NOT NULL,
     expiration_date TIMESTAMPTZ NOT NULL);
+
+create index if not exists index_of_sessions on sessions(expiration_date);

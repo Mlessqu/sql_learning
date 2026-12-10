@@ -1,0 +1,1 @@
+truncate accounts restart identity cascade;

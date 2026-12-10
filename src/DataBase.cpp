@@ -1,6 +1,6 @@
 #include "DataBase.h++"
-#include<iostream>
-#include<pqxx/pqxx>
+#include <iostream>
+#include <pqxx/pqxx>
 /*
  * Only ever talks to authorization service requests
  *List of postgres sql requests I will have to make:
@@ -94,19 +94,20 @@ namespace fela
         DbResult result;
         try
         {
-            std::optional<int> query_result = std::nullopt;
+            pqxx::result query_result;
             query_result = find_session_work.exec(
                 "select account_id from sessions where token_hash = $1 and expiration_date > now()",
-                params).one_field().as<int>();
-            if (query_result)
-            {
-                result.acc_id_ = *query_result;
-                result.status_ = DatabaseStatus::ok;
-            }
-            else
+                params);
+            if (query_result.empty())
             {
                 result.status_ = DatabaseStatus::not_found;
+                return result;
             }
+            std::optional<int> id = query_result.one_field().as<int>();
+            result.acc_id_ = *id;
+            result.status_ = DatabaseStatus::ok;
+
+
             find_session_work.commit();
         }
         catch (const std::exception& e)
@@ -125,7 +126,8 @@ namespace fela
         DbResult result;
         try
         {
-                std::optional query_result = find_user_work.exec("select username from accounts where id =$1",params).one_field().as<std::string>();
+            std::optional query_result = find_user_work.exec("select username from accounts where id =$1", params).
+                                                        one_field().as<std::string>();
             result.acc_user_ = query_result;
             result.status_ = DatabaseStatus::ok;
             find_user_work.commit();
@@ -160,8 +162,58 @@ namespace fela
         }
         catch (const std::exception& e)
         {
-            std::cout << e.what() << "\n";
+            std::cerr << "Database threw exception" << e.what() << "\n";
             result.status_ = DatabaseStatus::db_error;
+        }
+        return result;
+    }
+
+
+    DbResult DataBase::delete_expired_sessions()
+    {
+        pqxx::work delete_expired_sessions_work{connection_};
+        DbResult result;
+        try
+        {
+            auto query = delete_expired_sessions_work.exec("delete from sessions where expiration_date <= now()");
+            result.status_ = DatabaseStatus::ok;
+            delete_expired_sessions_work.commit();
+            return result;
+        }
+        catch (const std::exception& e)
+        {
+            result.status_ = DatabaseStatus::db_error;
+            std::cerr << e.what() << "\n";
+        }
+        return result;
+    }
+
+
+    DbResult DataBase::delete_account_by_username(std::string _username, int _requested_by)
+    {
+        pqxx::work delete_account_by_username_work{connection_};
+        pqxx::params params{_username, _requested_by};
+        DbResult result;
+        try
+        {
+            pqxx::result query_result = delete_account_by_username_work.exec(
+                "delete from accounts where username = $1 and id = $2", params);
+            if (query_result.affected_rows() == 1)
+            {
+                result.status_ = DatabaseStatus::ok;
+                delete_account_by_username_work.commit();
+                return result;
+            }
+            if (query_result.affected_rows() == 0)
+            {
+                result.status_ = DatabaseStatus::not_found;
+                return result;
+            }
+        }
+        catch (const std::exception& e)
+        {
+            result.status_ = DatabaseStatus::db_error;
+            std::cerr << e.what() << "\n";
         }
         return result;
     }
