@@ -21,9 +21,9 @@ namespace fela
     }
 
 
-    std::optional<std::string> AuthorizationService::session_username(const std::string& _token)
+    std::optional<std::string> AuthorizationService::session_username(const std::string& _raw_token)
     {
-        auto result = validate_token(_token);
+        auto result = validate_token(_raw_token);
         if (!result)
         {
             return  std::nullopt;
@@ -66,22 +66,22 @@ namespace fela
         {
             auto created_token = encryption::generate_token();
             std::string encrypted_token = encryption::encrypt_token(created_token);
-            auto result = data_base_.insert_session(acc_id, encrypted_token);
+            auto result = data_base_.create_session(acc_id, encrypted_token);
             return created_token;
         }
         return std::nullopt;
     }
 
 
-    bool AuthorizationService::log_out(const std::string& _token)
+    bool AuthorizationService::log_out(const std::string& _raw_token)
     {
-
-        auto result = data_base_.delete_session(_token);
-        if (result.status_ != DatabaseStatus::ok)
+        auto token = validate_token(_raw_token);
+        if (!token)
         {
             std::cout << "eh? who are you?";
             return false;
         }
+        this->data_base_.delete_session(encryption::encrypt_token(_raw_token));
         std::cout << "ok, bye! logged out";
         return true;
     }

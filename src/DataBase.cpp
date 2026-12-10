@@ -64,7 +64,7 @@ namespace fela
     }
 
 
-    DbResult DataBase::insert_session(int _acc_id, std::string _created_token)
+    DbResult DataBase::create_session(int _acc_id, std::string _created_token)
     {
         pqxx::work insert_session_work{connection_};
         pqxx::params params{_acc_id, _created_token};
