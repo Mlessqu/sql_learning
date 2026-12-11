@@ -1,17 +1,12 @@
-import unittest
-
 import database as db
 import client_api as client
+import test_fixture
 
 USERNAME_TEST: str = "testman"
 PASSWORD_TEST: str = "12345"
 
 
-class CreateDelete(unittest.TestCase):
-	def setUp(self):
-		r = db.init_db()
-		self.assertTrue(r)
-		db.reset_db(_ask=False)
+class CreateDeleteTest(test_fixture.TestFixture):
 
 	def test_create_and_delete_account(self):
 		response: int | None

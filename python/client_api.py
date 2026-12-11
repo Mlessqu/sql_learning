@@ -1,6 +1,7 @@
 import requests
-
-
+import urllib3
+#silence self signed cert warning
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 BASE_URL = "https://localhost:6767"
 HTTP_OK = 200

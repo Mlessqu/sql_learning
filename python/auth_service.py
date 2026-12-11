@@ -10,4 +10,5 @@ def run_service() -> subprocess.Popen[bytes]:
 	return handle
 
 def stop_service(subprocess: subprocess.Popen[bytes]) -> None:
-	subprocess.kill()
+	subprocess.terminate()
+	subprocess.wait()
